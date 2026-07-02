@@ -15,8 +15,11 @@ const Header = () => {
 
     const navLinks = [
         { name: 'Home', path: '#home' },
+        { name: 'About', path: '#about' },
+        { name: 'Experience', path: '#experience' },
+        { name: 'Skills', path: '#skills' },
         { name: 'Projects', path: '#projects' },
-        { name: 'Education', path: '#education' },
+        { name: 'Contact', path: '#contact' },
     ];
 
     const contactInfo = {
@@ -32,8 +35,8 @@ const Header = () => {
 
             {/* Main Header */}
             <header
-                className={`sticky top - 0 left - 0 w - full z - 40 transition - all duration - 300 ${isScrolled ? 'bg-black/40 backdrop-blur-xl border-b border-white/10 shadow-lg py-3' : 'bg-transparent py-5'
-                    } `}
+                className={`sticky top-0 left-0 w-full z-40 transition-all duration-300 ${isScrolled ? 'bg-black/40 backdrop-blur-xl border-b border-white/10 shadow-lg py-3' : 'bg-transparent py-5'
+                    }`}
             >
                 <div className="container mx-auto px-6 flex justify-between items-center">
                     {/* Logo */}
@@ -82,7 +85,16 @@ const Header = () => {
                                 {link.name}
                             </a>
                         ))}
-                        <div className="mt-8 flex flex-col items-center gap-4 text-sm text-slate-500">
+                        <a
+                            href="/resume.pdf"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-8 py-3 bg-primary/10 text-primary border border-primary/30 rounded-full text-lg font-bold hover:bg-primary hover:text-white transition-all"
+                            onClick={() => setIsMenuOpen(false)}
+                        >
+                            📄 Resume
+                        </a>
+                        <div className="mt-4 flex flex-col items-center gap-4 text-sm text-slate-500">
                             <p>{contactInfo.email}</p>
                             <p>{contactInfo.phone}</p>
                         </div>

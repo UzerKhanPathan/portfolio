@@ -16,7 +16,7 @@ const PORT = process.env.PORT || 3001;
 // Initialize SQLite database
 const db = new Database(join(__dirname, 'messages.db'));
 
-// Create messages table if it doesn't exist
+// Create tables if they don't exist
 db.exec(`
   CREATE TABLE IF NOT EXISTS messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -24,7 +24,18 @@ db.exec(`
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     ip_hash TEXT,
     user_agent TEXT
-  )
+  );
+
+  CREATE TABLE IF NOT EXISTS contacts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    subject TEXT,
+    message TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    ip_hash TEXT,
+    user_agent TEXT
+  );
 `);
 
 // Middleware
@@ -194,9 +205,12 @@ app.get('/api/messages/count', (req, res) => {
 });
 
 // Delete a message (protected)
-app.delete('/api/messages/:id', authenticateAdmin, (req, res) => {
+app.delete('/api/messages/:id?', authenticateAdmin, (req, res) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id || req.query.id;
+        if (!id) {
+            return res.status(400).json({ error: 'ID parameter is required' });
+        }
         const stmt = db.prepare('DELETE FROM messages WHERE id = ?');
         const result = stmt.run(id);
 
@@ -210,6 +224,80 @@ app.delete('/api/messages/:id', authenticateAdmin, (req, res) => {
         res.status(500).json({ error: 'Failed to delete message' });
     }
 });
+
+// Submit structured contact inquiry
+app.post('/api/contact', (req, res) => {
+    try {
+        const { name, email, subject, message } = req.body;
+
+        // Validation
+        if (!name || typeof name !== 'string' || !name.trim()) {
+            return res.status(400).json({ error: 'Name is required' });
+        }
+        if (!email || typeof email !== 'string' || !email.trim()) {
+            return res.status(400).json({ error: 'Email is required' });
+        }
+        if (!message || typeof message !== 'string' || !message.trim()) {
+            return res.status(400).json({ error: 'Message is required' });
+        }
+
+        const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown';
+        const ipHash = simpleHash(ip);
+        const userAgent = req.headers['user-agent'] || 'unknown';
+
+        // Check rate limit
+        if (!checkRateLimit(ipHash)) {
+            return res.status(429).json({ error: 'Too many messages. Please try again later.' });
+        }
+
+        // Insert contact
+        const stmt = db.prepare('INSERT INTO contacts (name, email, subject, message, ip_hash, user_agent) VALUES (?, ?, ?, ?, ?, ?)');
+        const result = stmt.run(name.trim(), email.trim(), (subject || '').trim(), message.trim(), ipHash, userAgent);
+
+        res.status(201).json({
+            success: true,
+            message: 'Inquiry received successfully',
+            id: result.lastInsertRowid
+        });
+    } catch (error) {
+        console.error('Error saving contact inquiry:', error);
+        res.status(500).json({ error: 'Failed to save contact inquiry' });
+    }
+});
+
+// Get all contact inquiries (protected)
+app.get('/api/contacts', authenticateAdmin, (req, res) => {
+    try {
+        const stmt = db.prepare('SELECT id, name, email, subject, message, created_at FROM contacts ORDER BY created_at DESC LIMIT 100');
+        const contacts = stmt.all();
+        res.json({ contacts });
+    } catch (error) {
+        console.error('Error fetching contacts:', error);
+        res.status(500).json({ error: 'Failed to fetch contacts' });
+    }
+});
+
+// Delete a contact inquiry (protected)
+app.delete('/api/contacts/:id?', authenticateAdmin, (req, res) => {
+    try {
+        const id = req.params.id || req.query.id;
+        if (!id) {
+            return res.status(400).json({ error: 'ID parameter is required' });
+        }
+        const stmt = db.prepare('DELETE FROM contacts WHERE id = ?');
+        const result = stmt.run(id);
+
+        if (result.changes === 0) {
+            return res.status(404).json({ error: 'Contact inquiry not found' });
+        }
+
+        res.json({ success: true, message: 'Contact inquiry deleted' });
+    } catch (error) {
+        console.error('Error deleting contact:', error);
+        res.status(500).json({ error: 'Failed to delete contact inquiry' });
+    }
+});
+
 
 // Start server
 app.listen(PORT, () => {

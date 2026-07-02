@@ -10,7 +10,43 @@
   .clip-path-slant {
     clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
   }
+  .glass-card {
+    background: rgba(8, 10, 15, 0.65);
+    backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .glass-card-hover {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .glass-card-hover:hover {
+    border-color: rgba(59, 130, 246, 0.4);
+    box-shadow: 0 0 30px rgba(59, 130, 246, 0.15);
+    background: rgba(10, 15, 30, 0.75);
+    transform: translateY(-4px);
+  }
+  .text-glow-blue {
+    text-shadow: 0 0 15px rgba(59, 130, 246, 0.6);
+  }
+  .text-glow-purple {
+    text-shadow: 0 0 15px rgba(139, 92, 246, 0.6);
+  }
 }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #020617;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3b82f6;
+}
+
 
 html,
 body {
