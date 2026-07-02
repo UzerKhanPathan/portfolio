@@ -29,7 +29,7 @@ const About = () => {
                         <div className="relative group">
                             {/* Decorative glowing backplate */}
                             <div className="absolute -inset-1 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl blur opacity-30 group-hover:opacity-60 transition duration-1000 group-hover:duration-200" />
-                            
+
                             {/* Visual Avatar Card */}
                             <div className="relative w-64 h-64 md:w-80 md:h-80 rounded-2xl overflow-hidden glass-card flex flex-col justify-center items-center p-8 border border-white/10 shadow-2xl">
                                 <div className="p-5 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-full border border-white/10 mb-6 shadow-inner group-hover:scale-110 transition-transform duration-500">
@@ -49,18 +49,21 @@ const About = () => {
                                 Crafting scalable web platforms & intelligent software
                             </h3>
                             <p className="text-slate-300 leading-relaxed text-lg">
-                                I am a passionate Computer Science student and Full Stack Developer with a strong foundation in modern architectures. From building real-time computer vision counters to event-driven processing pipelines with Apache Kafka, I love taking on complex engineering challenges.
+                                I am a Depressed Computer Science student and Full Stack Developer with playful interaction with LLM agents. From building real-time computer vision counters to event-driven processing pipelines with Apache Kafka, I love taking on complex shits challenges.
+                            </p>
+                            <p className="text-slate-300 leading-relaxed text-lg">
+                                I'm the kind of person who can spend hours chasing a tiny bug, question every life decision while it's happening, and still smile when the code finally works
                             </p>
                             <p className="text-slate-400 leading-relaxed">
-                                My approach combines visual excellence and clean design with reliable backend implementation. I focus on developing clean, well-tested codebases and deploying robust tools that solve real-world problems.
+                                Outside of coding, you'll find me thinking about football tactics, dreaming up project ideas I'll probably start at 2 AM, and laughing at problems that stressed me out yesterday.
                             </p>
                         </div>
 
                         {/* Stats Grid */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {stats.map((stat, idx) => (
-                                <div 
-                                    key={idx} 
+                                <div
+                                    key={idx}
                                     className="p-5 glass-card glass-card-hover rounded-xl flex items-start gap-4"
                                 >
                                     <div className="p-3 bg-white/5 rounded-lg border border-white/10 shrink-0">
